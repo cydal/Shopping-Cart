@@ -9,8 +9,9 @@ class CartItem:
 
 
 class ShoppingCart:
-    def __init__(self):
+    def __init__(self, tax_rate: float = 0):
         self.items: list[CartItem] = []
+        self.tax_rate = Decimal(str(tax_rate))
 
     def add(self, product: Product, quantity: int):
         for item in self.items:
@@ -19,9 +20,16 @@ class ShoppingCart:
                 return
         self.items.append(CartItem(product, quantity))
 
-    def total_price(self) -> float:
-        total = sum(
+    def _subtotal(self) -> Decimal:
+        return sum(
             Decimal(str(item.product.unit_price)) * item.quantity
             for item in self.items
         )
+
+    def total_tax(self) -> float:
+        tax = self._subtotal() * self.tax_rate / Decimal("100")
+        return float(tax.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+    def total_price(self) -> float:
+        total = self._subtotal() + self._subtotal() * self.tax_rate / Decimal("100")
         return float(total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
