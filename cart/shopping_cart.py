@@ -13,6 +13,10 @@ class ShoppingCart:
         self.items: list[CartItem] = []
 
     def add(self, product: Product, quantity: int):
+        for item in self.items:
+            if item.product.name == product.name:
+                item.quantity += quantity
+                return
         self.items.append(CartItem(product, quantity))
 
     def total_price(self) -> float:
